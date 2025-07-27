@@ -1,8 +1,6 @@
 pipeline{
     agent any 
-
-//Tesing Comment Initial
-//Webhook Test
+    // Clean up to test all events trigger
     tools{
         nodejs 'NodeJS_24.4.1'
     }
