@@ -11,7 +11,7 @@ pipeline{
                 sh '''
                 node -v
                 npm -v
-                echo "Test Webhook"
+                echo "Webhook Pipeline Trigger"
                 '''
             }
         }
