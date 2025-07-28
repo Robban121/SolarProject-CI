@@ -1,6 +1,6 @@
 pipeline{
     agent any 
-    // Clean up to test all events trigger
+    // Comment added on 28th July to check webhook
     tools{
         nodejs 'NodeJS_24.4.1'
     }
