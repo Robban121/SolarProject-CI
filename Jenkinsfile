@@ -11,6 +11,7 @@ pipeline{
                 sh '''
                 node -v
                 npm -v
+                echo "Seeing if the job runs"
                 '''
             }
         }
