@@ -1,6 +1,6 @@
 pipeline{
     agent any 
-    // Test Comment
+    // Test Comment 123
     tools{
         nodejs 'NodeJS_24.4.1'
     }
@@ -11,7 +11,7 @@ pipeline{
                 node -v
                 npm -v
                 echo "Webhook feature branch"
-                echo "Scan after running Organization Scan"
+                echo "Scan after running Organization"
                 '''
             }
         }
