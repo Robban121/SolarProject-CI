@@ -1,6 +1,6 @@
 pipeline{
     agent any 
-    
+    //First commit after automated push
     tools{
         nodejs 'NodeJS_24.4.1'
     }
@@ -10,7 +10,7 @@ pipeline{
                 sh '''
                 node -v
                 npm -v
-                echo "Webhook feature branche"
+                echo "Webhook feature branch"
                 '''
             }
         }
