@@ -9,8 +9,7 @@ pipeline{
                 sh '''
                 node -v
                 npm -v
-                echo "Webhook feature branch"
-                echo "Scan after Log Recorder Organization"
+                echo "Webhook feature branch check log"
                 '''
             }
         }
