@@ -9,7 +9,7 @@ pipeline{
                 sh '''
                 node -v
                 npm -v
-                echo "Webhook feature branch check log"
+                echo "Webhook feature branch check log.ghh"
                 echo "Still Test"
                 '''
             }
