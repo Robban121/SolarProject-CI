@@ -10,7 +10,7 @@ pipeline{
                 node -v
                 npm -v
                 echo "Webhook feature branch check log.ghh"
-                echo "Feature Branch Prachi"
+                echo "Feature Branch"
                 '''
             }
         }
