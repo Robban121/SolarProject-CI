@@ -9,7 +9,7 @@ pipeline {
                 sh '''
                     node -v
                     npm -v
-                    echo "Test88"
+                    echo "Test12"
                 '''
             }
         }
