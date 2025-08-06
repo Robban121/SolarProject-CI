@@ -2,7 +2,12 @@ pipeline {
     agent any
     tools {
         nodejs 'nodeJS-22-6-0'
-    }
+        }
+    environment {
+        MONGO_URI = "mongodb+srv://supercluster.d83jj.mongodb.net/superData"
+        }
+
+
     stages {
         stage('VM Node Version') {
             steps {
@@ -50,8 +55,10 @@ pipeline {
     }
             stage('Unit Testing') {
                 steps {
+                    withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')])
                     sh 'npm test'
                     }
+                    junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
                 }
         }
  }
