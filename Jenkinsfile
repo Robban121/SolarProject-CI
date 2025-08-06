@@ -14,7 +14,7 @@ pipeline {
                 sh '''
                     node -v
                     npm -v
-                    echo "Test15"
+                    echo "Test25"
                 '''
             }
         }
