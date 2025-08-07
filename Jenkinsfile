@@ -35,9 +35,9 @@ pipeline {
                 }
             }
         }
+        /*
         stage('Dependency Scanning') {
             parallel {
-                /*
                 stage('NPM Dependency Audit') {
                     steps {
                         sh '''
@@ -70,9 +70,9 @@ pipeline {
                         }
                     }
                 }
-                */
             }
         }
+        */
         stage('Unit Testing') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]) {
