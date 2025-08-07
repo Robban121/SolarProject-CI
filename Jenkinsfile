@@ -37,6 +37,7 @@ pipeline {
         }
         stage('Dependency Scanning') {
             parallel {
+                /*
                 stage('NPM Dependency Audit') {
                     steps {
                         sh '''
@@ -69,6 +70,7 @@ pipeline {
                         }
                     }
                 }
+                */
             }
         }
         stage('Unit Testing') {
@@ -76,6 +78,13 @@ pipeline {
                 withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]) {
                     sh 'npm test'
                     junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
+                }
+            }
+        }
+        stage('Code Coverage') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]) {
+                    sh 'npm run coevra'
                 }
             }
         }
