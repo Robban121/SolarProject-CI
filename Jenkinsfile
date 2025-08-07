@@ -21,6 +21,20 @@ pipeline {
                 sh 'npm install --no-audit'
             }
         }
+        // New stage to clean stale Dependency-Check lock file before scanning
+        stage('Prepare Dependency-Check') {
+            steps {
+                script {
+                    def lockFile = '/var/lib/jenkins/tools/org.jenkinsci.plugins.DependencyCheck.tools.DependencyCheckInstallation/Dependency-Check/data/odc.update.lock'
+                    if (fileExists(lockFile)) {
+                        sh "rm -f ${lockFile}"
+                        echo "Removed stale Dependency-Check lock file"
+                    } else {
+                        echo "No stale Dependency-Check lock file found"
+                    }
+                }
+            }
+        }
         stage('Dependency Scanning') {
             parallel {
                 stage('NPM Dependency Audit') {
@@ -33,22 +47,25 @@ pipeline {
                 }
                 stage('OWASP Dependency Check') {
                     steps {
-                        withCredentials([string(credentialsId: 'jenkins-nvd-api-key', variable: 'NVD_API_KEY')]) {
-                            dependencyCheck additionalArguments: """
-                                --scan './'
-                                --out './'
-                                --format 'ALL'
-                                --prettyPrint
-                                --nvdApiKey ${NVD_API_KEY}
-                            """, odcInstallation: 'Dependency-Check'
-                            dependencyCheckPublisher failedTotalCritical: 1, pattern: 'dependency-check-report.xml', stopBuild: true
-                            publishHTML([
-                                allowMissing: true, alwaysLinkToLastBuild: true, icon: '', keepAll: true,
-                                reportDir: './', reportFiles: 'dependency-check-jenkins.html',
-                                reportName: 'HTML Report', reportTitles: '', useWrapperFileDirectly: true
-                            ])
-                            junit allowEmptyResults: true, stdioRetention: 'ALL',
-                                  testResults: 'dependency-check-junit.xml'
+                        // Locking this step to prevent concurrent runs accessing the same dependency check database
+                        lock(resource: 'dependency-check-db') {
+                            withCredentials([string(credentialsId: 'jenkins-nvd-api-key', variable: 'NVD_API_KEY')]) {
+                                dependencyCheck additionalArguments: """
+                                    --scan './'
+                                    --out './'
+                                    --format 'ALL'
+                                    --prettyPrint
+                                    --nvdApiKey ${NVD_API_KEY}
+                                """, odcInstallation: 'Dependency-Check'
+                                dependencyCheckPublisher failedTotalCritical: 1, pattern: 'dependency-check-report.xml', stopBuild: true
+                                publishHTML([
+                                    allowMissing: true, alwaysLinkToLastBuild: true, icon: '', keepAll: true,
+                                    reportDir: './', reportFiles: 'dependency-check-jenkins.html',
+                                    reportName: 'HTML Report', reportTitles: '', useWrapperFileDirectly: true
+                                ])
+                                junit allowEmptyResults: true, stdioRetention: 'ALL',
+                                      testResults: 'dependency-check-junit.xml'
+                            }
                         }
                     }
                 }
