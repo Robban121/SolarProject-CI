@@ -12,7 +12,7 @@ pipeline {
                 sh '''
                     node -v
                     npm -v
-                    echo "Test115"
+                    echo "Test125"
                 '''
             }
         }
@@ -35,7 +35,6 @@ pipeline {
                 }
             }
         }
-        /*
         stage('Dependency Scanning') {
             parallel {
                 stage('NPM Dependency Audit') {
@@ -72,7 +71,7 @@ pipeline {
                 }
             }
         }
-        */
+        
         stage('Unit Testing') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]) {
