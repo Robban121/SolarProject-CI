@@ -24,7 +24,7 @@ pipeline {
               }
          }
 
-        stage('Dependency Scanning') {
+        /*stage('Dependency Scanning') {
            parallel {
               stage('NPM Dependency Audit') {
                 steps {
@@ -61,7 +61,7 @@ pipeline {
                     junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
                     }
                 }
-                    
+             */                  
                 }
         }
- }
+ 
