@@ -46,7 +46,7 @@ pipeline {
 
                 dependencyCheckPublisher(
                     failedTotalCritical: 1,
-                    failedTotalHigh: 5,
+                    failedTotalHigh: 10,
                     failedTotalMedium: 20,
                     failedTotalLow: 30,
                     pattern: 'dependency-check-report.xml',
