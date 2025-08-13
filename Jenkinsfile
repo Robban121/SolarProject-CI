@@ -46,10 +46,10 @@ pipeline {
 
                 dependencyCheckPublisher(
                     failedTotalCritical: 1,
-                    failedTotalHigh: '',
-                    failedTotalMedium: '',
-                    failedTotalLow: '',
-                    failedTotalUnassigned: '',
+                    failedTotalHigh: 5,
+                    failedTotalMedium: 20,
+                    failedTotalLow: 30,
+                    failedTotalUnassigned: 20,
                     pattern: 'dependency-check-report.xml',
                     stopBuild: true
                     )
