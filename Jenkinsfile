@@ -45,9 +45,15 @@ pipeline {
                     ''', odcInstallation: 'Dependency-Check'
 
                 dependencyCheckPublisher(
-                    failedTotalCritical: 1, 
+                    failedTotalCritical: 1,
+                    failedTotalHigh: '',
+                    failedTotalMedium: '',
+                    failedTotalLow: '',
+                    failedTotalUnassigned: '',
                     pattern: 'dependency-check-report.xml',
-                    stopBuild: true)
+                    stopBuild: true
+                    )
+
 
                junit allowEmptyResults: true, keepProperties: true, testResults: 'dependency-check-junit.xml'
 
