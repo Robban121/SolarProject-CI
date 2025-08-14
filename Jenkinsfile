@@ -21,14 +21,11 @@ pipeline {
             }
         }
 
-        stage('Start MongoDB (Docker)') {
+        stage('Check MongoDB Connection') {
             steps {
                 sh '''
-                    echo "Starting MongoDB container..."
-                    docker rm -f mongo-ci || true
-                    docker run -d --name mongo-ci -p 27017:27017 mongo:6
-                    echo "Waiting for MongoDB to be ready..."
-                    sleep 5
+                    echo "Checking if MongoDB is running..."
+                    nc -zv localhost 27017 || { echo "❌ MongoDB is not running!"; exit 1; }
                 '''
             }
         }
@@ -96,8 +93,6 @@ pipeline {
 
     post {
         always {
-            echo 'Stopping MongoDB container...'
-            sh 'docker stop mongo-ci || true && docker rm mongo-ci || true'
             echo 'Cleaning workspace...'
             cleanWs()
         }
