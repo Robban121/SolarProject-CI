@@ -1,40 +1,41 @@
+// app.js
 const path = require('path');
 const fs = require('fs').promises;
 const express = require('express');
+const http = require('http');
 const OS = require('os');
 const bodyParser = require('body-parser');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
+const server = http.createServer(app);
 
-// Middleware
+// ===== Middleware =====
 app.use(bodyParser.json());
-app.use(express.static(path.join(__dirname, 'public'))); // serve only public folder
+app.use(express.static(path.join(__dirname, '/')));
 app.use(cors());
 
-// MongoDB URI
+// ===== MongoDB Connection =====
 const mongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/superData";
-
-// MongoDB connection options
 const mongoOptions = {};
+
 if (process.env.MONGO_USERNAME && process.env.MONGO_PASSWORD) {
     mongoOptions.user = process.env.MONGO_USERNAME;
     mongoOptions.pass = process.env.MONGO_PASSWORD;
 }
 
-// Function to connect to MongoDB (called from server.js or tests)
 async function connectDB() {
     try {
         await mongoose.connect(mongoUri, mongoOptions);
         console.log("✅ MongoDB Connection Successful");
     } catch (err) {
         console.error("❌ MongoDB Connection Error:", err);
-        throw err; // Let caller handle exit or retries
+        process.exit(1);
     }
 }
 
-// Define Schema & Model
+// ===== Schema & Model =====
 const planetSchema = new mongoose.Schema({
     name: String,
     id: Number,
@@ -43,14 +44,15 @@ const planetSchema = new mongoose.Schema({
     velocity: String,
     distance: String
 });
+
 const Planet = mongoose.model('planets', planetSchema);
 
-// Routes
+// ===== Routes =====
 
 // Get planet by ID
 app.post('/planet', async (req, res) => {
     try {
-        const planetId = Number(req.body.id); // ensure number
+        const planetId = Number(req.body.id);
         const planetData = await Planet.findOne({ id: planetId });
         if (!planetData) {
             return res.status(404).json({ error: "Planet not found. Select a number from 0 - 9" });
@@ -63,14 +65,12 @@ app.post('/planet', async (req, res) => {
 });
 
 // Serve home page
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
 // Serve API docs
 app.get('/api-docs', async (req, res) => {
     try {
-        const data = await fs.readFile(path.join(__dirname, 'oas.json'), 'utf8');
+        const data = await fs.readFile('oas.json', 'utf8');
         res.json(JSON.parse(data));
     } catch (err) {
         console.error('Error reading file:', err);
@@ -79,13 +79,14 @@ app.get('/api-docs', async (req, res) => {
 });
 
 // OS info
-app.get('/os', (req, res) => {
-    res.json({ os: OS.hostname(), env: process.env.NODE_ENV });
-});
+app.get('/os', (req, res) => res.json({ os: OS.hostname(), env: process.env.NODE_ENV }));
 
 // Health checks
 app.get('/live', (req, res) => res.json({ status: "live" }));
 app.get('/ready', (req, res) => res.json({ status: "ready" }));
 
-// Export for server.js and tests
-module.exports = { app, connectDB };
+// ===== Start server only if run directly =====
+if (require.main === module) {
+    connectDB().then(() => {
+        const PORT = process.env.PORT || 3000;
+        server.liste
