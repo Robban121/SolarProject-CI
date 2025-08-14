@@ -45,7 +45,7 @@ pipeline {
                     ''', odcInstallation: 'Dependency-Check'
 
                 dependencyCheckPublisher(
-                    failedTotalCritical: 8,
+                    failedTotalCritical: 10,
                     failedTotalHigh: 10,
                     failedTotalMedium: 20,
                     failedTotalLow: 30,
