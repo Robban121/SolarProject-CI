@@ -6,11 +6,9 @@ pipeline {
     }
 
     environment {
-        // Local VM MongoDB URI (without authentication)
-        MONGO_URI = "mongodb://localhost:27017/superData"
-        // Optional: Uncomment if using auth in the future
-        // MONGO_USERNAME = "superuser"
-        // MONGO_PASSWORD = "superpassword"
+        // Match server.js DB name
+        MONGO_URI = "mongodb://localhost:27017/solarSystem"
+        PORT = "3000"
     }
 
     stages {
@@ -19,7 +17,7 @@ pipeline {
                 sh '''
                     echo "Node.js version:"
                     node -v
-                    echo "NPM version33:"
+                    echo "NPM version:"
                     npm -v
                 '''
             }
@@ -31,13 +29,31 @@ pipeline {
             }
         }
 
+        stage('Start MongoDB') {
+            steps {
+                sh '''
+                    echo "Starting MongoDB service..."
+                    sudo systemctl start mongod
+                    sleep 3
+                    sudo systemctl status mongod --no-pager
+                '''
+            }
+        }
+
+        stage('Seed Database') {
+            steps {
+                sh '''
+                    echo "Seeding the database with planets..."
+                    node seed.js
+                '''
+            }
+        }
+
         stage('Dependency Scanning') {
             parallel {
                 stage('NPM Dependency Audit') {
                     steps {
-                        sh '''
-                            npm audit --audit-level=critical || true
-                        '''
+                        sh 'npm audit --audit-level=critical || true'
                     }
                 }
 
@@ -78,7 +94,12 @@ pipeline {
 
         stage('Unit Testing') {
             steps {
-                sh 'npm test'
+                withEnv([
+                    "MONGO_URI=${env.MONGO_URI}",
+                    "PORT=${env.PORT}"
+                ]) {
+                    sh 'npm test'
+                }
                 junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
             }
         }
