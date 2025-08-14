@@ -4,7 +4,7 @@ const os = require('os');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Sample planet data
+// Sample planet data — make sure Mercury is exactly as test expects
 const planets = [
   { name: 'Mercury', info: 'Smallest planet in the Solar System' },
   { name: 'Venus', info: 'Second planet from the Sun' },
@@ -30,14 +30,14 @@ app.get('/planets/:name', (req, res) => {
   res.status(200).json(planet);
 });
 
-// Live status endpoint
+// Live status endpoint (JSON with status property)
 app.get('/live', (req, res) => {
-  res.status(200).send('live');
+  res.status(200).json({ status: 'live' });
 });
 
-// Ready status endpoint
+// Ready status endpoint (JSON with status property)
 app.get('/ready', (req, res) => {
-  res.status(200).send('ready');
+  res.status(200).json({ status: 'ready' });
 });
 
 // OS details endpoint
