@@ -13,13 +13,20 @@ app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, '/')));
 app.use(cors());
 
-// MongoDB URI (local VM)
+// MongoDB URI
 const mongoUri = process.env.MONGO_URI || "mongodb://localhost:27017/superData";
+
+// MongoDB connection options
+const mongoOptions = {};
+if (process.env.MONGO_USERNAME && process.env.MONGO_PASSWORD) {
+    mongoOptions.user = process.env.MONGO_USERNAME;
+    mongoOptions.pass = process.env.MONGO_PASSWORD;
+}
 
 // Connect to MongoDB
 (async () => {
     try {
-        await mongoose.connect(mongoUri);
+        await mongoose.connect(mongoUri, mongoOptions);
         console.log("✅ MongoDB Connection Successful");
     } catch (err) {
         console.error("❌ MongoDB Connection Error:", err);
@@ -74,6 +81,7 @@ app.get('/live', (req, res) => res.json({ status: "live" }));
 app.get('/ready', (req, res) => res.json({ status: "ready" }));
 
 // Start server
-app.listen(3000, () => console.log("🚀 Server running on port 3000"));
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
 
 module.exports = app;
