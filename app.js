@@ -1,65 +1,47 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
 const express = require('express');
-const path = require('path');
-const fs = require('fs').promises;
-const Planet = require('./models/Planet');
+const os = require('os');
+const mongoose = require('mongoose');
+const Planet = require('./models/Planet'); // Make sure this model exists
 
 const app = express();
 app.use(express.json());
 
-// ----------------- ROUTES -----------------
+// Health Check
+app.get('/liveness', (req, res) => {
+  res.status(200).json({ status: 'UP', timestamp: new Date() });
+});
 
-// Fetch a planet by ID
-app.post('/planet', async (req, res) => {
-    try {
-        const planetData = await Planet.findOne({ id: req.body.id });
-        if (!planetData) {
-            return res.status(404).json({ error: "Planet not found. Select a number from 0 - 9" });
-        }
-        res.json(planetData);
-    } catch (err) {
-        console.error("Error fetching planet:", err);
-        res.status(500).json({ error: "Server error while fetching planet data" });
+app.get('/readiness', (req, res) => {
+  const dbState = mongoose.connection.readyState;
+  if (dbState === 1) {
+    res.status(200).json({ status: 'READY', db: 'connected' });
+  } else {
+    res.status(500).json({ status: 'NOT READY', db: 'disconnected' });
+  }
+});
+
+// OS Details
+app.get('/os', (req, res) => {
+  res.json({
+    platform: os.platform(),
+    arch: os.arch(),
+    release: os.release(),
+    uptime: os.uptime(),
+  });
+});
+
+// Get planet by name
+app.get('/planets/:name', async (req, res) => {
+  try {
+    const planet = await Planet.findOne({ name: req.params.name });
+    if (!planet) {
+      return res.status(404).json({ error: 'Planet not found' });
     }
+    res.json(planet);
+  } catch (err) {
+    console.error('Error fetching planet:', err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
 });
 
-// Serve home page
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-// Serve API docs
-app.get('/api-docs', async (req, res) => {
-    try {
-        const data = await fs.readFile('oas.json', 'utf8');
-        res.json(JSON.parse(data));
-    } catch (err) {
-        console.error('Error reading file:', err);
-        res.status(500).json({ error: 'Error reading API documentation' });
-    }
-});
-
-// Live status endpoint
-app.get('/live', (req, res) => {
-    res.json({ status: "Server is running", timestamp: new Date() });
-});
-
-// ----------------- DATABASE CONNECTION -----------------
-
-// MongoDB URI - from .env or default to local VM
-const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/solarSystem';
-const PORT = process.env.PORT || 3000;
-
-mongoose.connect(MONGO_URI, {
-    useNewUrlParser: true,
-    useUnifiedTopology: true
-})
-.then(() => {
-    console.log(`✅ Connected to MongoDB at ${MONGO_URI}`);
-    app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
-})
-.catch(err => {
-    console.error("❌ MongoDB connection error:", err.message);
-    process.exit(1);
-});
+module.exports = app;
