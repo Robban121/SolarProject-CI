@@ -1,47 +1,61 @@
 const express = require('express');
 const os = require('os');
-const mongoose = require('mongoose');
-const Planet = require('./models/Planet'); // Make sure this model exists
 
 const app = express();
-app.use(express.json());
+const port = process.env.PORT || 3000;
 
-// Health Check
-app.get('/liveness', (req, res) => {
-  res.status(200).json({ status: 'UP', timestamp: new Date() });
+// In-memory planets data
+let planets = [];
+
+// Simulate seeding planets (without MongoDB)
+function loadPlanets() {
+    planets = [
+        { name: 'Mercury', description: 'Smallest planet, closest to the Sun.' },
+        { name: 'Venus', description: 'Hottest planet in the Solar System.' },
+        { name: 'Earth', description: 'Our home planet.' },
+        { name: 'Mars', description: 'The red planet.' },
+        { name: 'Jupiter', description: 'The largest planet in our Solar System.' },
+        { name: 'Saturn', description: 'Known for its rings.' },
+        { name: 'Uranus', description: 'An ice giant with a tilt.' },
+        { name: 'Neptune', description: 'The farthest known planet in the Solar System.' }
+    ];
+}
+
+// Routes
+app.get('/', (req, res) => {
+    res.send('Solar System API');
 });
 
-app.get('/readiness', (req, res) => {
-  const dbState = mongoose.connection.readyState;
-  if (dbState === 1) {
-    res.status(200).json({ status: 'READY', db: 'connected' });
-  } else {
-    res.status(500).json({ status: 'NOT READY', db: 'disconnected' });
-  }
-});
-
-// OS Details
-app.get('/os', (req, res) => {
-  res.json({
-    platform: os.platform(),
-    arch: os.arch(),
-    release: os.release(),
-    uptime: os.uptime(),
-  });
-});
-
-// Get planet by name
-app.get('/planets/:name', async (req, res) => {
-  try {
-    const planet = await Planet.findOne({ name: req.params.name });
-    if (!planet) {
-      return res.status(404).json({ error: 'Planet not found' });
+app.get('/planets/:name', (req, res) => {
+    const planet = planets.find(p => p.name.toLowerCase() === req.params.name.toLowerCase());
+    if (planet) {
+        res.status(200).json(planet);
+    } else {
+        res.status(404).send();
     }
-    res.json(planet);
-  } catch (err) {
-    console.error('Error fetching planet:', err);
-    res.status(500).json({ error: 'Internal Server Error' });
-  }
+});
+
+app.get('/os', (req, res) => {
+    res.status(200).json({
+        platform: os.platform(),
+        arch: os.arch(),
+        cpus: os.cpus().length
+    });
+});
+
+// Health check endpoints
+app.get('/live', (req, res) => {
+    res.status(200).json({ status: 'I am alive!' });
+});
+
+app.get('/ready', (req, res) => {
+    res.status(200).json({ status: 'I am ready!' });
+});
+
+// Start server
+app.listen(port, () => {
+    loadPlanets();
+    console.log(`Server loaded successfully on port ${port}`);
 });
 
 module.exports = app;
