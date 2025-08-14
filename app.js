@@ -10,7 +10,7 @@ const app = express();
 
 // Middleware
 app.use(bodyParser.json());
-app.use(express.static(path.join(__dirname, '/')));
+app.use(express.static(path.join(__dirname, 'public'))); // serve only public folder
 app.use(cors());
 
 // MongoDB URI
@@ -23,16 +23,16 @@ if (process.env.MONGO_USERNAME && process.env.MONGO_PASSWORD) {
     mongoOptions.pass = process.env.MONGO_PASSWORD;
 }
 
-// Connect to MongoDB
-(async () => {
+// Function to connect to MongoDB (called from server.js or tests)
+async function connectDB() {
     try {
         await mongoose.connect(mongoUri, mongoOptions);
         console.log("✅ MongoDB Connection Successful");
     } catch (err) {
         console.error("❌ MongoDB Connection Error:", err);
-        process.exit(1);
+        throw err; // Let caller handle exit or retries
     }
-})();
+}
 
 // Define Schema & Model
 const planetSchema = new mongoose.Schema({
@@ -50,9 +50,11 @@ const Planet = mongoose.model('planets', planetSchema);
 // Get planet by ID
 app.post('/planet', async (req, res) => {
     try {
-        const planetId = Number(req.body.id); // convert to number
+        const planetId = Number(req.body.id); // ensure number
         const planetData = await Planet.findOne({ id: planetId });
-        if (!planetData) return res.status(404).json({ error: "Planet not found. Select a number from 0 - 9" });
+        if (!planetData) {
+            return res.status(404).json({ error: "Planet not found. Select a number from 0 - 9" });
+        }
         res.json(planetData);
     } catch (err) {
         console.error("Error fetching planet:", err);
@@ -61,12 +63,14 @@ app.post('/planet', async (req, res) => {
 });
 
 // Serve home page
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
 
 // Serve API docs
 app.get('/api-docs', async (req, res) => {
     try {
-        const data = await fs.readFile('oas.json', 'utf8');
+        const data = await fs.readFile(path.join(__dirname, 'oas.json'), 'utf8');
         res.json(JSON.parse(data));
     } catch (err) {
         console.error('Error reading file:', err);
@@ -75,14 +79,13 @@ app.get('/api-docs', async (req, res) => {
 });
 
 // OS info
-app.get('/os', (req, res) => res.json({ os: OS.hostname(), env: process.env.NODE_ENV }));
+app.get('/os', (req, res) => {
+    res.json({ os: OS.hostname(), env: process.env.NODE_ENV });
+});
 
 // Health checks
 app.get('/live', (req, res) => res.json({ status: "live" }));
 app.get('/ready', (req, res) => res.json({ status: "ready" }));
 
-// Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
-
-module.exports = app;
+// Export for server.js and tests
+module.exports = { app, connectDB };
