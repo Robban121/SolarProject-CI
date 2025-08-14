@@ -2,60 +2,59 @@ const express = require('express');
 const os = require('os');
 
 const app = express();
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-// In-memory planets data
-let planets = [];
+// Sample planet data
+const planets = [
+  { name: 'Mercury', info: 'Smallest planet in the Solar System' },
+  { name: 'Venus', info: 'Second planet from the Sun' },
+  { name: 'Earth', info: 'Our home planet' },
+  { name: 'Mars', info: 'The Red Planet' }
+];
 
-// Simulate seeding planets (without MongoDB)
-function loadPlanets() {
-    planets = [
-        { name: 'Mercury', description: 'Smallest planet, closest to the Sun.' },
-        { name: 'Venus', description: 'Hottest planet in the Solar System.' },
-        { name: 'Earth', description: 'Our home planet.' },
-        { name: 'Mars', description: 'The red planet.' },
-        { name: 'Jupiter', description: 'The largest planet in our Solar System.' },
-        { name: 'Saturn', description: 'Known for its rings.' },
-        { name: 'Uranus', description: 'An ice giant with a tilt.' },
-        { name: 'Neptune', description: 'The farthest known planet in the Solar System.' }
-    ];
-}
-
-// Routes
+// Root endpoint
 app.get('/', (req, res) => {
-    res.send('Solar System API');
+  res.status(200).send('Welcome to the Solar System API');
 });
 
+// GET planet by name
 app.get('/planets/:name', (req, res) => {
-    const planet = planets.find(p => p.name.toLowerCase() === req.params.name.toLowerCase());
-    if (planet) {
-        res.status(200).json(planet);
-    } else {
-        res.status(404).send();
-    }
+  const planet = planets.find(
+    p => p.name.toLowerCase() === req.params.name.toLowerCase()
+  );
+
+  if (!planet) {
+    return res.status(404).json({ error: 'Planet not found' });
+  }
+
+  res.status(200).json(planet);
 });
 
-app.get('/os', (req, res) => {
-    res.status(200).json({
-        platform: os.platform(),
-        arch: os.arch(),
-        cpus: os.cpus().length
-    });
-});
-
-// Health check endpoints
+// Live status endpoint
 app.get('/live', (req, res) => {
-    res.status(200).json({ status: 'I am alive!' });
+  res.status(200).send('live');
 });
 
+// Ready status endpoint
 app.get('/ready', (req, res) => {
-    res.status(200).json({ status: 'I am ready!' });
+  res.status(200).send('ready');
+});
+
+// OS details endpoint
+app.get('/os', (req, res) => {
+  const details = {
+    hostname: os.hostname(),
+    platform: os.platform(),
+    arch: os.arch(),
+    cpus: os.cpus().length,
+    uptime: os.uptime()
+  };
+  res.status(200).json(details);
 });
 
 // Start server
-app.listen(port, () => {
-    loadPlanets();
-    console.log(`Server loaded successfully on port ${port}`);
+app.listen(PORT, () => {
+  console.log(`Server loaded successfully on port ${PORT}`);
 });
 
-module.exports = app;
+module.exports = app; // For mocha tests
