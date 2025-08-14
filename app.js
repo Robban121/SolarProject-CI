@@ -89,4 +89,9 @@ app.get('/ready', (req, res) => res.json({ status: "ready" }));
 if (require.main === module) {
     connectDB().then(() => {
         const PORT = process.env.PORT || 3000;
-        server.liste
+        server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+    });
+}
+
+// ===== Export for tests =====
+module.exports = { app, server, connectDB };
