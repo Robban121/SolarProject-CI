@@ -1,5 +1,5 @@
 const path = require('path');
-const fs = require('fs').promises; // use promises API
+const fs = require('fs').promises; // Promises API
 const express = require('express');
 const OS = require('os');
 const bodyParser = require('body-parser');
@@ -13,15 +13,13 @@ app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, '/')));
 app.use(cors());
 
+// MongoDB URI for local VM
+const mongoUri = process.env.MONGO_URI || "mongodb://superuser:superpassword@localhost:27017/superData";
+
 // Connect to MongoDB (Async)
 (async () => {
     try {
-        await mongoose.connect(process.env.MONGO_URI, {
-            user: process.env.MONGO_USERNAME,
-            pass: process.env.MONGO_PASSWORD,
-            useNewUrlParser: true,
-            useUnifiedTopology: true
-        });
+        await mongoose.connect(mongoUri);
         console.log("✅ MongoDB Connection Successful");
     } catch (err) {
         console.error("❌ MongoDB Connection Error:", err);
@@ -59,7 +57,7 @@ app.post('/planet', async (req, res) => {
 
 // Serve home page
 app.get('/', async (req, res) => {
-    res.sendFile(path.join(__dirname, '/', 'index.html'));
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
 // Serve API docs
@@ -91,9 +89,4 @@ app.get('/ready', (req, res) => {
 });
 
 // Start server
-app.listen(3000, () => {
-    console.log("🚀 Server running on port 3000");
-});
-
-// module.exports.handler = serverless(app)
-module.exports = app;
+app.listen(3000, ()
