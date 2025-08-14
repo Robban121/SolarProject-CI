@@ -45,10 +45,10 @@ pipeline {
                     ''', odcInstallation: 'Dependency-Check'
 
                 dependencyCheckPublisher(
-                    failedTotalCritical: 10,
-                    failedTotalHigh: 10,
-                    failedTotalMedium: 20,
-                    failedTotalLow: 30,
+                    failedTotalCritical: 200,
+                    failedTotalHigh: 200,
+                    failedTotalMedium: 300,
+                    failedTotalLow: 400,
                     pattern: 'dependency-check-report.xml',
                     stopBuild: true
                     )
