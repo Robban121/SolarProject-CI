@@ -50,7 +50,8 @@ const Planet = mongoose.model('planets', planetSchema);
 // Get planet by ID
 app.post('/planet', async (req, res) => {
     try {
-        const planetData = await Planet.findOne({ id: req.body.id });
+        const planetId = Number(req.body.id); // convert to number
+        const planetData = await Planet.findOne({ id: planetId });
         if (!planetData) return res.status(404).json({ error: "Planet not found. Select a number from 0 - 9" });
         res.json(planetData);
     } catch (err) {
