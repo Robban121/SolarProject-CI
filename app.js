@@ -9,9 +9,6 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 
 const app = express();
-const server = http.createServer(app);
-
-// ===== Middleware =====
 app.use(bodyParser.json());
 app.use(express.static(path.join(__dirname, '/')));
 app.use(cors());
@@ -44,12 +41,9 @@ const planetSchema = new mongoose.Schema({
     velocity: String,
     distance: String
 });
-
 const Planet = mongoose.model('planets', planetSchema);
 
 // ===== Routes =====
-
-// Get planet by ID
 app.post('/planet', async (req, res) => {
     try {
         const planetId = Number(req.body.id);
@@ -64,10 +58,8 @@ app.post('/planet', async (req, res) => {
     }
 });
 
-// Serve home page
 app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
 
-// Serve API docs
 app.get('/api-docs', async (req, res) => {
     try {
         const data = await fs.readFile('oas.json', 'utf8');
@@ -78,20 +70,17 @@ app.get('/api-docs', async (req, res) => {
     }
 });
 
-// OS info
 app.get('/os', (req, res) => res.json({ os: OS.hostname(), env: process.env.NODE_ENV }));
-
-// Health checks
 app.get('/live', (req, res) => res.json({ status: "live" }));
 app.get('/ready', (req, res) => res.json({ status: "ready" }));
 
-// ===== Start server only if run directly =====
+// ===== Start server if run directly =====
 if (require.main === module) {
     connectDB().then(() => {
         const PORT = process.env.PORT || 3000;
-        server.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
+        app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
     });
 }
 
-// ===== Export for tests =====
-module.exports = { app, server, connectDB };
+// Export app directly for testing
+module.exports = app;
