@@ -22,7 +22,7 @@ pipeline {
             steps {
                 sh 'npm install --no-audit'
               }
-         }
+        }
 
         stage('Dependency Scanning') {
         parallel {
@@ -35,26 +35,26 @@ pipeline {
                         }
                     }
           
-             stage('OWASP Dependency Check') {
-               steps {
-                 dependencyCheck additionalArguments: '''
-                    --scan ./
-                    --out ./
-                    --format 'ALL'
-                    --prettyPrint
-                    ''', odcInstallation: 'Dependency-Check'
+                stage('OWASP Dependency Check') {
+                   steps {
+                    dependencyCheck additionalArguments: '''
+                      --scan ./
+                      --out ./
+                      --format 'ALL'
+                      --prettyPrint
+                      ''', odcInstallation: 'Dependency-Check'
+ 
+                    dependencyCheckPublisher(
+                      failedTotalCritical: 200,
+                      failedTotalHigh: 200,
+                      failedTotalMedium: 300,
+                      failedTotalLow: 400,
+                      pattern: 'dependency-check-report.xml',
+                      stopBuild: true
+                      )
 
-                dependencyCheckPublisher(
-                    failedTotalCritical: 200,
-                    failedTotalHigh: 200,
-                    failedTotalMedium: 300,
-                    failedTotalLow: 400,
-                    pattern: 'dependency-check-report.xml',
-                    stopBuild: true
-                    )
 
-
-               junit allowEmptyResults: true, keepProperties: true, testResults: 'dependency-check-junit.xml'
+            junit allowEmptyResults: true, keepProperties: true, testResults: 'dependency-check-junit.xml'
 
 
                publishHTML([
@@ -90,15 +90,16 @@ pipeline {
                 }
             }
         }
-    }
+    }*/
             stage('Unit Testing') {
                 steps {
-                    withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]){
+                    //withCredentials([usernamePassword(credentialsId: 'mongoose-cred', passwordVariable: 'MONGO_PASSWORD', usernameVariable: 'MONGO_USERNAME')]){
                     
                     sh 'npm test'
-                    junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
+                    //junit allowEmptyResults: true, stdioRetention: 'ALL', testResults: 'test-results.xml'
                     }
-                }*/                  
-                }
+                }                 
+                //}
         }
+}
  
