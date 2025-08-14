@@ -4,7 +4,7 @@ pipeline {
         nodejs 'nodeJS-22-6-0'
         }
     environment {
-        MONGO_URI = "mongodb+srv://supercluster.d83jj.mongodb.net/superData"
+        MONGO_URI = "mongodb://superuser:superpassword@localhost:27017/superData"
         }
 
 
