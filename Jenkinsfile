@@ -15,7 +15,7 @@ pipeline {
                 sh '''
                     echo "Node.js version:"
                     node -v
-                    echo "NPM version:83"
+                    echo "NPM version:443"
                     npm -v
                 '''
             }
