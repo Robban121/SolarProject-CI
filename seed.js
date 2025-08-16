@@ -1,8 +1,10 @@
-require('dotenv').config();
 const mongoose = require('mongoose');
 const Planet = require('./models/Planet');
 
-mongoose.connect(process.env.MONGO_URI, {
+// Hardcoded MongoDB connection string
+const MONGO_URI = "mongodb://127.0.0.1:27017/solarsystem";
+
+mongoose.connect(MONGO_URI, {
   useNewUrlParser: true,
   useUnifiedTopology: true
 })
@@ -27,3 +29,4 @@ mongoose.connect(process.env.MONGO_URI, {
   mongoose.connection.close();
 })
 .catch(err => console.error(err));
+

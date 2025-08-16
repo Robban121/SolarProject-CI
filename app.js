@@ -1,48 +1,61 @@
 const express = require('express');
 const os = require('os');
+const mongoose = require('mongoose');
+const Planet = require('./models/Planet');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Middleware to parse JSON request bodies
-app.use(express.json());
+// MongoDB Connection (hardcoded connection string since you don’t want env vars)
+mongoose.connect("mongodb://127.0.0.1:27017/solarsystem", {
+  useNewUrlParser: true,
+  useUnifiedTopology: true
+})
+  .then(() => console.log("✅ Connected to MongoDB"))
+  .catch(err => console.error("❌ MongoDB connection error:", err));
 
-// Sample planet data
-const planets = [
-  { name: 'Mercury', info: 'Smallest planet in the Solar System' },
-  { name: 'Venus', info: 'Second planet from the Sun' },
-  { name: 'Earth', info: 'Our home planet' },
-  { name: 'Mars', info: 'The Red Planet' }
-];
+// Middleware
+app.use(express.json());
 
 // Root endpoint
 app.get('/', (req, res) => {
-  res.status(200).send('Welcome to the Solar System API');
+  res.status(200).send('Welcome to the Solar System API (MongoDB powered)');
 });
 
-// ===== Pipeline test requirement =====
-// POST /planet -> expects { id: 0 } and returns Mercury with id: 1
-app.post('/planet', (req, res) => {
+// POST /planet -> lookup by id
+app.post('/planet', async (req, res) => {
   const { id } = req.body;
 
-  if (id === 0) {
-    return res.status(200).json({ id: 1, name: 'Mercury' });
-  }
+  try {
+    const planet = await Planet.findOne({ id });
+    if (!planet) return res.status(404).json({ error: 'Planet not found' });
 
-  res.status(404).json({ error: 'Planet not found' });
+    res.status(200).json(planet);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// GET planet by name
-app.get('/planets/:name', (req, res) => {
-  const planet = planets.find(
-    p => p.name.toLowerCase() === req.params.name.toLowerCase()
-  );
+// GET /planets/:name -> fetch planet by name
+app.get('/planets/:name', async (req, res) => {
+  try {
+    const planet = await Planet.findOne({ name: new RegExp(`^${req.params.name}$`, "i") });
+    if (!planet) return res.status(404).json({ error: 'Planet not found' });
 
-  if (!planet) {
-    return res.status(404).json({ error: 'Planet not found' });
+    res.status(200).json(planet);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
+});
 
-  res.status(200).json(planet);
+// GET /planets -> fetch all planets
+app.get('/planets', async (req, res) => {
+  try {
+    const planets = await Planet.find();
+    res.status(200).json(planets);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Live status endpoint
@@ -69,7 +82,7 @@ app.get('/os', (req, res) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`Server loaded successfully on port ${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });
 
-module.exports = app; // Export for tests
+module.exports = app;
