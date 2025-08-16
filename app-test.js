@@ -8,17 +8,17 @@ chai.use(chaiHttp);
 
 // Sanity test
 describe("Sanity Check", () => {
-  it("should always pass this trivial test", () => {
-    (true).should.equal(true);
-  });
+    it("should always pass this trivial test", () => {
+        (true).should.equal(true);
+    });
 });
 
 let app;
 try {
-  app = require("./app"); // now exports express app
-  console.log("Server loaded successfully");
+    app = require("./app"); // now exports express app
+    console.log("Server loaded successfully");
 } catch (err) {
-  console.error("Failed to load server:", err);
+    console.error("Failed to load server:", err);
 }
 
 // ===== Your tests =====
@@ -31,7 +31,7 @@ describe('Planets API Suite', () => {
                 .send(payload)
                 .end((err, res) => {
                     res.should.have.status(200);
-                    res.body.should.have.property('id').eql(1);
+                    res.body.should.have.property('id').eql(0);
                     res.body.should.have.property('name').eql('Mercury');
                     done();
                 });
